@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>TermDeck</AssemblyName>
+    <RootNamespace>TermDeck.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\TermDeck.ico</ApplicationIcon>
+    <Product>TermDeck</Product>
+    <Version>0.5.0</Version>
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WPF app that only borrows WinForms for the RDP control: keep WPF names unambiguous -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Terminal\web\*.js;Terminal\web\*.css" LogicalName="web.%(Filename)%(Extension)" />
+    <None Include="Terminal\web\XTERM-LICENSE.txt" />
+    <Resource Include="Assets\TermDeck.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TermDeck.Core\TermDeck.Core.csproj" />
+  </ItemGroup>
+</Project>

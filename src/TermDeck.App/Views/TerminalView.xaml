@@ -1,0 +1,21 @@
+<UserControl x:Class="TermDeck.App.Views.TerminalView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource BgBrush}">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{DynamicResource ErrorBannerBrush}" BorderBrush="{DynamicResource DangerBrush}" BorderThickness="0,0,0,1"
+                Padding="12,6" Visibility="{Binding IsDisconnected, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Reconnect" Style="{StaticResource AccentButton}"
+                        Command="{Binding ReconnectCommand}" Padding="12,3"/>
+                <TextBlock Style="{StaticResource IconText}" Text="&#xE7BA;" Foreground="{DynamicResource DangerBrush}" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding StatusMessage}"/>
+            </DockPanel>
+        </Border>
+        <Grid x:Name="WebHost">
+            <TextBlock x:Name="ErrorText" Visibility="Collapsed" TextWrapping="Wrap" Margin="24"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520"/>
+        </Grid>
+    </DockPanel>
+</UserControl>

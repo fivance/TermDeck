@@ -1,0 +1,26 @@
+<Window x:Class="TermDeck.App.Views.GenerateKeyDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Generate SSH key" Width="420" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13" UseLayoutRounding="True"
+        FocusManager.FocusedElement="{Binding ElementName=NameBox}">
+    <StackPanel Margin="22,10,22,18">
+        <TextBlock Text="Name" Style="{StaticResource FieldLabel}"/>
+        <TextBox x:Name="NameBox"/>
+        <TextBlock Text="Type" Style="{StaticResource FieldLabel}"/>
+        <ComboBox x:Name="AlgorithmBox" SelectedIndex="0">
+            <ComboBoxItem Content="Ed25519 (recommended)"/>
+            <ComboBoxItem Content="RSA 4096 (for old servers)"/>
+            <ComboBoxItem Content="ECDSA P-256"/>
+        </ComboBox>
+        <TextBlock Text="Comment (shown in authorized_keys)" Style="{StaticResource FieldLabel}"/>
+        <TextBox x:Name="CommentBox"/>
+        <TextBlock x:Name="ErrorText" Foreground="{DynamicResource DangerBrush}" Margin="0,10,0,0" Visibility="Collapsed"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Cancel" IsCancel="True" MinWidth="88" Margin="0,0,8,0"/>
+            <Button Content="Generate" IsDefault="True" MinWidth="88" Style="{StaticResource AccentButton}" Click="OnOk"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

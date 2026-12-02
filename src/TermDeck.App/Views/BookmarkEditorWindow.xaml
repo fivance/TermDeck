@@ -1,0 +1,167 @@
+<Window x:Class="TermDeck.App.Views.BookmarkEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:TermDeck.App.Controls"
+        Title="{Binding WindowTitle}" Width="480" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13"
+        UseLayoutRounding="True" FocusManager.FocusedElement="{Binding ElementName=NameBox}">
+    <StackPanel Margin="22,14,22,18">
+
+        <TextBlock Text="Type" Style="{StaticResource FieldLabel}"/>
+        <ComboBox ItemsSource="{Binding Types}" SelectedValuePath="Value" SelectedValue="{Binding Type}">
+            <ComboBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource IconText}" FontSize="12" Margin="0,0,8,0"
+                                   Text="{Binding Value, Converter={StaticResource TypeToGlyph}}"
+                                   Foreground="{Binding Value, Converter={StaticResource TypeToBrush}}"/>
+                        <TextBlock Text="{Binding Label}"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Name" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Folder (use / for subfolders)" Style="{StaticResource FieldLabel}"/>
+                <ComboBox IsEditable="True" ItemsSource="{Binding Folders}"
+                          Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Host-based connections -->
+        <StackPanel Visibility="{Binding UsesHost, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="90"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Host" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Port" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+            </Grid>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Visibility="{Binding ShowLoginFields, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Username" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Visibility="{Binding ShowDomain, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Domain (optional)" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding Domain, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Visibility="{Binding ShowAuthPicker, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Authentication" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox ItemsSource="{Binding AuthMethods}" SelectedValuePath="Value"
+                              SelectedValue="{Binding Auth}" DisplayMemberPath="Label"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+
+        <!-- Saved credential -->
+        <TextBlock Text="Saved credential" Style="{StaticResource FieldLabel}"/>
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Manage…" Margin="8,0,0,0" Command="{Binding ManageCredentialsCommand}"
+                    ToolTip="Add or edit saved credentials (Ctrl+L in the main window)"/>
+            <ComboBox ItemsSource="{Binding CredentialOptions}" SelectedValuePath="Value" SelectedValue="{Binding SelectedCredentialId}"
+                      DisplayMemberPath="Label"/>
+        </DockPanel>
+
+        <!-- TeamViewer -->
+        <StackPanel Visibility="{Binding IsTeamViewer, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="TeamViewer ID" Style="{StaticResource FieldLabel}"/>
+            <TextBox Text="{Binding TeamViewerId, UpdateSourceTrigger=PropertyChanged}"/>
+        </StackPanel>
+
+        <!-- Password -->
+        <StackPanel Visibility="{Binding ShowPassword, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{Binding PasswordLabel}" Style="{StaticResource FieldLabel}"/>
+            <PasswordBox x:Name="PasswordInput" PasswordChanged="OnPasswordChanged"/>
+            <controls:StrengthMeter Target="{Binding ElementName=PasswordInput}"/>
+            <CheckBox Content="Remove the saved password" Margin="0,8,0,0" IsChecked="{Binding ClearPassword}"
+                      Visibility="{Binding HasStoredPassword, Converter={StaticResource BoolToVis}}"/>
+            <TextBlock Style="{StaticResource MutedText}" FontSize="11" Margin="0,4,0,0"
+                       Visibility="{Binding HasStoredPassword, Converter={StaticResource BoolToVis}}"
+                       Text="A password is saved. Leave the box empty to keep it."/>
+        </StackPanel>
+
+        <StackPanel Visibility="{Binding ShowKeyPicker, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="Key" Style="{StaticResource FieldLabel}"/>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Manage keys…" Margin="8,0,0,0" Command="{Binding ManageKeysCommand}"/>
+                <ComboBox ItemsSource="{Binding KeyOptions}" SelectedValuePath="Value" SelectedValue="{Binding SelectedKeyId}"
+                          DisplayMemberPath="Label"/>
+            </DockPanel>
+        </StackPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.Resources>
+                <DataTemplate x:Key="SwatchItem">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="14" Height="14" CornerRadius="3" Margin="0,0,8,0" BorderThickness="1"
+                                BorderBrush="{DynamicResource BorderBrush}" Background="{Binding Value, Converter={StaticResource HexToBrush}}"/>
+                        <TextBlock Text="{Binding Label}"/>
+                    </StackPanel>
+                </DataTemplate>
+            </Grid.Resources>
+            <StackPanel>
+                <TextBlock Text="Tab colour" Style="{StaticResource FieldLabel}"/>
+                <ComboBox ItemsSource="{Binding ColorOptions}" SelectedValuePath="Value" SelectedValue="{Binding TabColor}"
+                          ItemTemplate="{StaticResource SwatchItem}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Tab border colour" Style="{StaticResource FieldLabel}"/>
+                <ComboBox ItemsSource="{Binding ColorOptions}" SelectedValuePath="Value" SelectedValue="{Binding TabBorderColor}"
+                          ItemTemplate="{StaticResource SwatchItem}"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="Notes" Style="{StaticResource FieldLabel}"/>
+        <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                 TextWrapping="Wrap" MinHeight="56" MaxHeight="120" VerticalScrollBarVisibility="Auto"
+                 VerticalContentAlignment="Top"/>
+
+        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,12,0,0">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Error}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Cancel" IsCancel="True" MinWidth="88" Margin="0,0,8,0"/>
+            <Button Content="Save" IsDefault="True" MinWidth="88" Style="{StaticResource AccentButton}" Click="OnSave"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

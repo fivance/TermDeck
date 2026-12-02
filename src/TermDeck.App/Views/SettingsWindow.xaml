@@ -1,0 +1,162 @@
+<Window x:Class="TermDeck.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings" Width="720" Height="600" MinWidth="600" MinHeight="460"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13" UseLayoutRounding="True">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="16,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Cancel" IsCancel="True" MinWidth="88" Margin="0,0,8,0" Click="OnCancel"/>
+                    <Button Content="Save" IsDefault="True" MinWidth="88" Style="{StaticResource AccentButton}" Click="OnSave"/>
+                </StackPanel>
+                <TextBlock x:Name="ErrorText" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+        </Border>
+
+        <TabControl Padding="0" Margin="8,8,8,0">
+            <!-- Appearance -->
+            <TabItem Header="Appearance">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="20,10,20,20" MaxWidth="460" HorizontalAlignment="Left">
+                        <TextBlock Text="Theme" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox ItemsSource="{Binding Themes}" SelectedValuePath="Value" SelectedValue="{Binding Theme}"
+                                  DisplayMemberPath="Label" Width="220" HorizontalAlignment="Left"/>
+                        <TextBlock Style="{StaticResource MutedText}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"
+                                   Text="Terminals switch colours too. Changes preview right away."/>
+
+                        <TextBlock Text="Font size of the connections tree and file lists" Style="{StaticResource FieldLabel}" Margin="0,18,0,4"/>
+                        <ComboBox ItemsSource="{Binding FontSizes}" SelectedItem="{Binding ListFontSize}" Width="100" HorizontalAlignment="Left"/>
+
+                        <TextBlock Text="Terminal font size (new terminals; Ctrl+= / Ctrl+- in a terminal changes it there)"
+                                   Style="{StaticResource FieldLabel}" Margin="0,18,0,4" TextWrapping="Wrap"/>
+                        <ComboBox ItemsSource="{Binding FontSizes}" SelectedItem="{Binding TerminalFontSize}" Width="100" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Shortcuts -->
+            <TabItem Header="Shortcuts">
+                <DockPanel Margin="16,10,16,12">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Content="Reset all" Command="{Binding ResetAllShortcutsCommand}"/>
+                        <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Text="Click a shortcut box and press the new keys. Plain letters need Ctrl or Alt; F-keys work alone. Inside a terminal, keys go to the server (use Ctrl+Shift+W to close it)."/>
+                    </DockPanel>
+                    <Border Background="{DynamicResource PanelBrush}" CornerRadius="6">
+                        <ListView ItemsSource="{Binding ShortcutRows}" x:Name="ShortcutList">
+                            <ListView.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="8,10,0,4"/>
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </ListView.GroupStyle>
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Command" Width="230">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}"/>
+                                                    <TextBlock Text="{Binding Conflict}" Foreground="{DynamicResource DangerBrush}" FontSize="11"
+                                                               TextWrapping="Wrap" MaxWidth="220">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Conflict}" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Shortcut" Width="170">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBox Text="{Binding Display, Mode=OneWay}" IsReadOnly="True" Width="150"
+                                                         PreviewKeyDown="OnShortcutKeyDown" ToolTip="Press the new key combination"
+                                                         IsReadOnlyCaretVisible="False" Cursor="Hand"/>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Default" Width="110">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding DefaultDisplay}" Foreground="{DynamicResource MutedBrush}"/>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Width="130">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button Content="Reset" Command="{Binding ResetCommand}" Padding="8,2" Margin="0,0,4,0"/>
+                                                    <Button Content="None" Command="{Binding ClearCommand}" Padding="8,2"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Window -->
+            <TabItem Header="Window">
+                <StackPanel Margin="20,16,20,20">
+                    <CheckBox Content="Minimise to the notification area (system tray)" IsChecked="{Binding MinimizeToTray}"/>
+                    <CheckBox Content="Closing the window keeps TermDeck running in the notification area" IsChecked="{Binding CloseToTray}"
+                              Margin="0,10,0,0"/>
+                    <TextBlock Style="{StaticResource MutedText}" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Text="Open connections stay connected while TermDeck is in the tray. Double-click the tray icon to bring it back; right-click it to quick-connect or exit."/>
+                </StackPanel>
+            </TabItem>
+
+            <!-- Logging -->
+            <TabItem Header="Logging">
+                <StackPanel Margin="20,16,20,20">
+                    <CheckBox Content="Write an app log (connections, transfers and errors; never passwords)" IsChecked="{Binding AppLogging}"/>
+                    <CheckBox Content="Save terminal sessions to text files" IsChecked="{Binding SessionLogging}" Margin="0,10,0,0"/>
+                    <TextBlock Style="{StaticResource MutedText}" FontSize="11" Margin="24,2,0,0" TextWrapping="Wrap"
+                               Text="Everything the terminal shows is saved without colour codes, one file per session, in the sessions subfolder. It can include sensitive output."/>
+                    <TextBlock Text="Log folder (empty = default)" Style="{StaticResource FieldLabel}" Margin="0,18,0,4"/>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Open folder" Margin="8,0,0,0" Command="{Binding OpenLogFolderCommand}"/>
+                        <Button DockPanel.Dock="Right" Content="Browse…" Margin="8,0,0,0" Click="OnBrowseLogFolder"/>
+                        <TextBox Text="{Binding LogDirectory, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource MutedText}" FontSize="11" Margin="0,4,0,0">
+                        <Run Text="Default: "/><Run Text="{Binding DefaultLogDirectory, Mode=OneWay}"/>
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource MutedText}" FontSize="11" Margin="0,4,0,0" Text="App logs older than 30 days are deleted automatically."/>
+                </StackPanel>
+            </TabItem>
+
+            <!-- Data -->
+            <TabItem Header="Import / export">
+                <StackPanel Margin="20,16,20,20" MaxWidth="520" HorizontalAlignment="Left">
+                    <TextBlock TextWrapping="Wrap"
+                               Text="Export all connections, folders and saved credentials to one XML file, for a backup or another PC. Passwords are only included if you choose a passphrase, and are then encrypted with it."/>
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button Content="Export to XML…" Style="{StaticResource AccentButton}" Command="{Binding ExportCommand}" Margin="0,0,8,0"/>
+                        <Button Content="Import from XML…" Command="{Binding ImportCommand}"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource MutedText}" FontSize="11" Margin="0,12,0,0" TextWrapping="Wrap"
+                               Text="Importing adds new connections and updates ones that already exist (same ID). Nothing is deleted. SSH keys are not part of the file; export them from the key manager."/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

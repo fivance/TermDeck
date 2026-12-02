@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="BgColor">#F7F8FA</Color>
+    <Color x:Key="PanelColor">#EBECF0</Color>
+    <Color x:Key="RaisedColor">#FFFFFF</Color>
+    <Color x:Key="BorderColor">#C9CCD6</Color>
+    <Color x:Key="HoverColor">#DFE1E5</Color>
+    <Color x:Key="AccentColor">#3574F0</Color>
+    <Color x:Key="SelectionColor">#C9DBFB</Color>
+    <Color x:Key="TextColor">#1E1F22</Color>
+    <Color x:Key="MutedColor">#6C707E</Color>
+    <Color x:Key="DangerColor">#D1332B</Color>
+    <SolidColorBrush x:Key="BgBrush" Color="#F7F8FA"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#EBECF0"/>
+    <SolidColorBrush x:Key="RaisedBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#C9CCD6"/>
+    <SolidColorBrush x:Key="HoverBrush" Color="#DFE1E5"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#3574F0"/>
+    <SolidColorBrush x:Key="SelectionBrush" Color="#C9DBFB"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#1E1F22"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#6C707E"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#D1332B"/>
+    <SolidColorBrush x:Key="SshBrush" Color="#2F8F3A"/>
+    <SolidColorBrush x:Key="SftpBrush" Color="#B27C00"/>
+    <SolidColorBrush x:Key="RdpBrush" Color="#1F6FD6"/>
+    <SolidColorBrush x:Key="TeamViewerBrush" Color="#0E89A6"/>
+    <SolidColorBrush x:Key="FolderBrush" Color="#A87B3A"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#55000000"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#88000000"/>
+    <SolidColorBrush x:Key="DropTargetBrush" Color="#333574F0"/>
+    <SolidColorBrush x:Key="ErrorBannerBrush" Color="#FBE3E1"/>
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
+</ResourceDictionary>

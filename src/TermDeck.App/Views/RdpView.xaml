@@ -1,0 +1,61 @@
+<UserControl x:Class="TermDeck.App.Views.RdpView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wfi="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+             Background="{DynamicResource BgBrush}">
+    <DockPanel>
+        <!-- Toolbar -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,0,0,1" Padding="10,4">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Style="{StaticResource IconButton}" Command="{Binding FullScreenCommand}"
+                            ToolTip="Full screen (Ctrl+Alt+Break to leave)">
+                        <TextBlock Style="{StaticResource IconText}" Text="&#xE740;"/>
+                    </Button>
+                    <Button Style="{StaticResource IconButton}" Command="{Binding ConnectCommand}" ToolTip="Reconnect">
+                        <TextBlock Style="{StaticResource IconText}" Text="&#xE72C;"/>
+                    </Button>
+                    <Button Style="{StaticResource IconButton}" Command="{Binding DisconnectCommand}" ToolTip="Disconnect">
+                        <TextBlock Style="{StaticResource IconText}" Text="&#xE711;"/>
+                    </Button>
+                    <Button Style="{StaticResource IconButton}" Command="{Binding OpenExternalCommand}"
+                            ToolTip="Open in the Windows Remote Desktop app">
+                        <TextBlock Style="{StaticResource IconText}" Text="&#xE8A7;"/>
+                    </Button>
+                </StackPanel>
+                <Ellipse Width="8" Height="8" Margin="2,0,8,0" VerticalAlignment="Center"
+                         Fill="{Binding StatusBrushKey, Converter={StaticResource KeyToBrush}}"/>
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                    <Run Text="{Binding Target, Mode=OneWay}"/>
+                    <Run Text="  "/>
+                    <Run Text="{Binding StatusMessage, Mode=OneWay}" Foreground="{DynamicResource MutedBrush}"/>
+                </TextBlock>
+            </DockPanel>
+        </Border>
+
+        <Grid>
+            <!-- Shown while not connected (WPF can't draw on top of the RDP control, so it is hidden then) -->
+            <Border x:Name="Card" Background="{DynamicResource PanelBrush}" CornerRadius="8" Padding="28,24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="380" MaxWidth="560">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <TextBlock Style="{StaticResource IconText}" FontSize="28" Text="{Binding Type, Converter={StaticResource TypeToGlyph}}"
+                                   Foreground="{DynamicResource RdpBrush}" Margin="0,0,14,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource MutedText}" Text="{Binding Target}"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Connect" Style="{StaticResource AccentButton}" Command="{Binding ConnectCommand}"
+                                Margin="0,0,8,0" Padding="16,4"/>
+                        <Button Content="Open in Remote Desktop app" Command="{Binding OpenExternalCommand}" Padding="12,4"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <wfi:WindowsFormsHost x:Name="Host" Background="Black"/>
+        </Grid>
+    </DockPanel>
+</UserControl>

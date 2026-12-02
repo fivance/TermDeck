@@ -1,0 +1,141 @@
+<Window x:Class="TermDeck.App.Views.KeyManagerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SSH keys" Width="820" Height="560" MinWidth="640" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13" UseLayoutRounding="True">
+    <Window.Resources>
+        <Style x:Key="ReadOnlyBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <!-- Notice bar -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="16,8">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Close" IsCancel="True" MinWidth="88" Click="OnClose"/>
+                <TextBlock Text="{Binding Notice}" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" ToolTip="{Binding Notice}"/>
+            </DockPanel>
+        </Border>
+
+        <TabControl Padding="0">
+            <TabItem Header="Keys">
+                <Grid Margin="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button Content="Generate…" Style="{StaticResource AccentButton}" Command="{Binding GenerateCommand}" Margin="0,0,8,0"/>
+                            <Button Content="Import…" Command="{Binding ImportCommand}"/>
+                        </StackPanel>
+                        <Border Background="{DynamicResource PanelBrush}" CornerRadius="6">
+                            <Grid>
+                                <ListBox ItemsSource="{Binding Keys}" SelectedItem="{Binding SelectedKey}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Style="{StaticResource IconText}" Text="&#xE8D7;"
+                                                           Foreground="{DynamicResource SftpBrush}" Margin="0,0,10,0"/>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}"/>
+                                                    <TextBlock Text="{Binding DisplayType}" Style="{StaticResource MutedText}" FontSize="11"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock Text="No keys yet. Generate a new one or import an existing private key (for example from C:\Users\you\.ssh)."
+                                           TextWrapping="Wrap" Margin="16" VerticalAlignment="Center"
+                                           TextAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Keys.Count}" Value="0">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                    </DockPanel>
+
+                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding SelectedKey.Name}" FontSize="18" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0">
+                                <Run Text="{Binding SelectedKey.DisplayType, Mode=OneWay}"/>
+                                <Run Text="  ·  "/>
+                                <Run Text="{Binding UsageText, Mode=OneWay}"/>
+                            </TextBlock>
+
+                            <TextBlock Text="Fingerprint" Style="{StaticResource FieldLabel}" Margin="0,16,0,4"/>
+                            <TextBox Style="{StaticResource ReadOnlyBox}"
+                                     Text="{Binding SelectedKey.Fingerprint, Mode=OneWay, StringFormat='SHA256:{0}'}"/>
+
+                            <TextBlock Text="Public key (put this in ~/.ssh/authorized_keys on the server)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Style="{StaticResource ReadOnlyBox}" Text="{Binding SelectedKey.PublicKey, Mode=OneWay}"
+                                     TextWrapping="Wrap" Height="96" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
+
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Content="Copy public key" Style="{StaticResource AccentButton}" Command="{Binding CopyPublicKeyCommand}" Margin="0,0,8,8"/>
+                                <Button Content="Save .pub file…" Command="{Binding SavePublicKeyCommand}" Margin="0,0,8,8"/>
+                                <Button Content="Rename…" Command="{Binding RenameCommand}" Margin="0,0,8,8"/>
+                                <Button Content="Export private key…" Command="{Binding ExportPrivateKeyCommand}" Margin="0,0,8,8"/>
+                                <Button Content="Delete" Command="{Binding DeleteCommand}" Margin="0,0,8,8" Foreground="{DynamicResource DangerBrush}"/>
+                            </WrapPanel>
+
+                            <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap">
+                                <Run Text="{Binding SelectedKey.Origin, Mode=OneWay}"/>
+                                <Run Text=" · added "/>
+                                <Run Text="{Binding SelectedKey.CreatedUtc, Mode=OneWay, StringFormat='{}{0:yyyy-MM-dd}'}"/>
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"
+                                       Text="Private keys are stored encrypted with your Windows account (DPAPI) in %APPDATA%\TermDeck\keys.json."/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Known hosts">
+                <DockPanel Margin="16">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Content="Remove" Command="{Binding RemoveKnownHostCommand}"/>
+                        <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Text="Servers whose identity you've confirmed. If a server's key changes, TermDeck warns you before connecting."/>
+                    </DockPanel>
+                    <Border Background="{DynamicResource PanelBrush}" CornerRadius="6">
+                        <ListBox ItemsSource="{Binding KnownHosts}" SelectedItem="{Binding SelectedKnownHost}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock>
+                                            <Run Text="{Binding Host, Mode=OneWay}"/><Run Text=":"/><Run Text="{Binding Port, Mode=OneWay}"/>
+                                            <Run Text="  "/>
+                                            <Run Text="{Binding KeyType, Mode=OneWay}" Foreground="{DynamicResource MutedBrush}"/>
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource MutedText}" FontSize="11" FontFamily="Cascadia Mono, Consolas"
+                                                   Text="{Binding Fingerprint, StringFormat='SHA256:{0}'}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
